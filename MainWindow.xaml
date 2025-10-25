@@ -1,0 +1,161 @@
+﻿<Window x:Class="CMCS_Prototype.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CMCS_Prototype" 
+        mc:Ignorable="d"
+        Title="Contract Monthly Claim System (CMCS) Prototype" Height="700" Width="1200"
+        Background="#F0F0F0">
+
+    <Window.Resources>
+        <local:StatusToColorConverter x:Key="StatusToColorConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" BorderBrush="#007ACC" BorderThickness="1" CornerRadius="5" Padding="10" Background="#E6F2FF" Margin="0,0,0,15">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <TextBlock Text="User Identification:" FontWeight="Bold" Margin="0,0,25,0" VerticalAlignment="Center" Foreground="#007ACC" FontSize="14"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,15,0">
+                    <TextBlock Text="First Name:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox Width="120" Text="{Binding LoginInput.FirstName, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,15,0">
+                    <TextBlock Text="Surname:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox Width="120" Text="{Binding LoginInput.LastName, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,20,0">
+                    <TextBlock Text="Unique ID:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox Width="100" Text="{Binding LoginInput.UniqueId, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+
+                <Button Content="Verify Identity" Padding="15,5" Background="#28A745" Foreground="White" FontWeight="Bold"
+                        Command="{Binding IdentifyUserCommand}"/>
+            </StackPanel>
+        </Border>
+
+        <TabControl Grid.Row="1" BorderBrush="#CCCCCC">
+
+            <TabItem Header="Lecturer Area (Submit , Track Claims)" FontWeight="Bold">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="350"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" BorderBrush="#007ACC" BorderThickness="1" Padding="15" Margin="0,0,20,0" Background="White">
+                        <StackPanel>
+                            <TextBlock Text="Submit New Claim" FontSize="18" FontWeight="Bold" Foreground="#007ACC" Margin="0,0,0,10"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Hours Worked (e.g., 20.5):" Width="150"/>
+                                <TextBox Width="150" Text="{Binding NewClaim.HoursWorked, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Hourly Rate (R):" Width="150"/>
+                                <TextBlock Text="{Binding NewClaim.HourlyRate, StringFormat='R{0:N2}'}" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,5">
+                                <TextBlock Text="Claim Month/Year (e.g., Oct 2025):" Width="150"/>
+                                <TextBox Width="150" Text="{Binding NewClaim.MonthYear, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
+
+                            <Separator Margin="0,10"/>
+
+                            <TextBlock Text="Supporting Documents (Max 5MB per file):" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <Button Content="Upload Document(s) (.pdf, .docx, .xlsx)" 
+                                    Command="{Binding UploadDocumentCommand}"
+                                    Background="#6C757D" Foreground="White" Margin="0,0,0,5"/>
+
+                            <TextBlock Text="{Binding NewClaim.Documents.Count, StringFormat='{}Files Attached: {0}'}" 
+                                       Foreground="Gray" FontStyle="Italic"/>
+
+                            <Separator Margin="0,10"/>
+
+                            <TextBlock Text="Additional Notes (Optional):" Margin="0,5,0,0"/>
+                            <TextBox Height="50" TextWrapping="Wrap" Text="{Binding NewClaim.AdditionalNotes}" VerticalScrollBarVisibility="Auto"/>
+
+                            <Button Content="Submit Claim" Command="{Binding SubmitClaimCommand}" 
+                                    Background="#007ACC" Foreground="White" FontSize="16" FontWeight="Bold" 
+                                    Padding="10" Margin="0,15,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                        <TextBlock Text="Your Past Claims (Status Tracking)" FontSize="18" FontWeight="Bold" Foreground="#007ACC" Margin="0,0,0,10"/>
+
+                        <DataGrid ItemsSource="{Binding PastClaims}" AutoGenerateColumns="False" IsReadOnly="True" Height="500">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID" Binding="{Binding ClaimId}" Width="Auto"/>
+                                <DataGridTextColumn Header="Month" Binding="{Binding MonthYear}" Width="Auto"/>
+                                <DataGridTextColumn Header="Hours" Binding="{Binding HoursWorked}" Width="Auto"/>
+                                <DataGridTextColumn Header="Amount (R)" Binding="{Binding TotalAmount, StringFormat=N2}" Width="Auto"/>
+                                <DataGridTextColumn Header="Notes" Binding="{Binding AdditionalNotes}" Width="*"/>
+
+                                <DataGridTemplateColumn Header="Status" Width="100">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Status}" FontWeight="Bold" Padding="3">
+                                                <TextBlock.Foreground>
+                                                    <Binding Path="Status" Converter="{StaticResource StatusToColorConverter}"/>
+                                                </TextBlock.Foreground>
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <DataGridTextColumn Header="Docs" Binding="{Binding Documents.Count, StringFormat='{} ({0})'}" Width="Auto"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Administrator Dashboard (Verify , Approve)" FontWeight="Bold">
+                <StackPanel Margin="10">
+                    <TextBlock Text="Pending Claims for Review" FontSize="18" FontWeight="Bold" Foreground="#DC3545" Margin="0,0,0,10"/>
+
+                    <DataGrid ItemsSource="{Binding PendingClaims}" AutoGenerateColumns="False" IsReadOnly="True" Height="550">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Claim ID" Binding="{Binding ClaimId}" Width="Auto"/>
+                            <DataGridTextColumn Header="Lecturer" Binding="{Binding LecturerName}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Month" Binding="{Binding MonthYear}" Width="Auto"/>
+                            <DataGridTextColumn Header="Hours" Binding="{Binding HoursWorked}" Width="Auto"/>
+                            <DataGridTextColumn Header="Rate (R)" Binding="{Binding HourlyRate, StringFormat=N2}" Width="Auto"/>
+                            <DataGridTextColumn Header="Amount (R)" Binding="{Binding TotalAmount, StringFormat=N2}" FontWeight="Bold" Width="Auto"/>
+                            <DataGridTextColumn Header="Notes" Binding="{Binding AdditionalNotes}" Width="2*"/>
+                            <DataGridTextColumn Header="Docs" Binding="{Binding Documents.Count, StringFormat='{} ({0})'}" Width="Auto"/>
+
+                            <DataGridTemplateColumn Header="Action" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Button Content="Approve" Margin="5" Padding="5,2" Background="#28A745" Foreground="White"
+                                                    Command="{Binding DataContext.ApproveCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                    CommandParameter="{Binding}"/>
+
+                                            <Button Content="Reject" Margin="5" Padding="5,2" Background="#DC3545" Foreground="White"
+                                                    Command="{Binding DataContext.RejectCommand, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                    CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</Window>
